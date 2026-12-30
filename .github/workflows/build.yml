@@ -1,0 +1,30 @@
+name: Build DML tieng Viet
+on:
+  workflow_dispatch:
+  push:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tai ma nguon va ap ban dich
+        run: |
+          git clone https://github.com/CyberShonk/DroidModLoader dml
+          cd dml
+          git checkout f5ce30ee78005660271d2b36ccb96c381aac128f
+          git apply ../vi.patch
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build APK
+        working-directory: dml
+        run: chmod +x gradlew && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DML-tieng-Viet
+          path: dml/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
