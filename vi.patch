@@ -1,0 +1,1911 @@
+diff --git a/app/src/main/java/com/shonkware/droidmodloader/ui/AppAttentionComponents.kt b/app/src/main/java/com/shonkware/droidmodloader/ui/AppAttentionComponents.kt
+index 0d115b0..2acb994 100644
+--- a/app/src/main/java/com/shonkware/droidmodloader/ui/AppAttentionComponents.kt
++++ b/app/src/main/java/com/shonkware/droidmodloader/ui/AppAttentionComponents.kt
+@@ -76,7 +76,7 @@ fun AppAttentionCard(
+ 
+                 if (presentation.dismissibleForSession) {
+                     DmlButtons.Secondary(
+-                        text = "Hide for Now",
++                        text = "Tạm ẩn",
+                         onClick = onDismissForSession,
+                         modifier = Modifier.fillMaxWidth()
+                     )
+@@ -115,7 +115,7 @@ fun AppAttentionPromptDialog(
+         },
+         dismissButton = {
+             TextButton(onClick = onNotNow) {
+-                Text("Not Now")
++                Text("Để sau")
+             }
+         }
+     )
+diff --git a/app/src/main/java/com/shonkware/droidmodloader/ui/ArchiveInspectionComponents.kt b/app/src/main/java/com/shonkware/droidmodloader/ui/ArchiveInspectionComponents.kt
+index 5744a85..6ea5d95 100644
+--- a/app/src/main/java/com/shonkware/droidmodloader/ui/ArchiveInspectionComponents.kt
++++ b/app/src/main/java/com/shonkware/droidmodloader/ui/ArchiveInspectionComponents.kt
+@@ -27,25 +27,25 @@ internal fun ArchiveInspectionSummary(report: ArchiveInspectionReport) {
+     var showDetails by rememberSaveable(report.archiveName, report.observedAtMillis) { mutableStateOf(false) }
+     Card {
+         Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+-            Text("From the last install attempt: ${report.archiveName}", style = MaterialTheme.typography.titleSmall)
++            Text("Từ lần cài gần nhất: ${report.archiveName}", style = MaterialTheme.typography.titleSmall)
+             val facts = report.inspection?.extraction
+-            Text(if (facts == null) report.message ?: "Archive details unavailable: ${report.failureCode ?: "unknown"}" else
+-                "${facts.format.diagnosticLabel.uppercase()} • ${facts.completedFiles} files • " +
+-                    "${formatArchiveSize(facts.expandedBytes)} unpacked")
+-            Text("The archive may have changed since this attempt.", style = MaterialTheme.typography.bodySmall)
+-            TextButton(onClick = { showDetails = true }) { Text("Archive Details") }
++            Text(if (facts == null) report.message ?: "Không có chi tiết file nén: ${report.failureCode ?: "unknown"}" else
++                "${facts.format.diagnosticLabel.uppercase()} • ${facts.completedFiles} file • " +
++                    "${formatArchiveSize(facts.expandedBytes)} sau giải nén")
++            Text("File nén có thể đã thay đổi kể từ lần thử này.", style = MaterialTheme.typography.bodySmall)
++            TextButton(onClick = { showDetails = true }) { Text("Chi tiết file nén") }
+         }
+     }
+     if (showDetails) {
+         AlertDialog(
+             onDismissRequest = { showDetails = false },
+-            title = { Text("Archive details from install attempt") },
++            title = { Text("Chi tiết file nén từ lần cài đã thử") },
+             text = {
+                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                     archiveInspectionDetails(report).forEach { Text(it) }
+                 }
+             },
+-            confirmButton = { TextButton(onClick = { showDetails = false }) { Text("Close") } }
++            confirmButton = { TextButton(onClick = { showDetails = false }) { Text("Đóng") } }
+         )
+     }
+ }
+@@ -54,37 +54,37 @@ internal fun installerTypeLabel(type: InstallerType?): String = when (type) {
+     InstallerType.SIMPLE -> "Simple"
+     InstallerType.BAIN -> "BAIN"
+     InstallerType.FOMOD -> "FOMOD"
+-    InstallerType.MANUAL_DATA_FOLDER -> "Choose a Data folder"
+-    null -> "Not recognized"
++    InstallerType.MANUAL_DATA_FOLDER -> "Chọn thư mục Data"
++    null -> "Không nhận dạng được"
+ }
+ 
+ internal fun archiveInspectionDetails(report: ArchiveInspectionReport): List<String> = buildList {
+-    add("Archive: ${report.archiveName}")
+-    add("Read at: ${DateFormat.getDateTimeInstance().format(Date(report.observedAtMillis))}")
+-    add("These details were gathered during an install attempt. The source archive may have changed. A new install reads the archive again.")
++    add("File nén: ${report.archiveName}")
++    add("Đọc lúc: ${DateFormat.getDateTimeInstance().format(Date(report.observedAtMillis))}")
++    add("Chi tiết này được thu thập trong một lần thử cài. File nén gốc có thể đã thay đổi. Lần cài mới sẽ đọc lại file.")
+     val inspection = report.inspection
+     if (inspection == null) {
+-        add("Archive details unavailable: ${report.failureCode ?: "unknown"}")
+-        add(report.message ?: "The archive was not fully read.")
++        add("Không có chi tiết file nén: ${report.failureCode ?: "unknown"}")
++        add(report.message ?: "File nén chưa được đọc hết.")
+     } else {
+         val facts = inspection.extraction
+-        add("Archive type: ${facts.format.diagnosticLabel}")
+-        add("Filename extension matches archive type: ${if (facts.extensionMismatch) "no" else "yes"}")
+-        add("Archive was unpacked within DML's safety limits. This does not prove the mod will work in the game.")
+-        add("Archive size: ${facts.archiveBytes} bytes; unpacked size: ${facts.expandedBytes} bytes")
+-        add("Archive entries: ${facts.acceptedEntries}; files unpacked: ${facts.completedFiles}")
++        add("Loại file nén: ${facts.format.diagnosticLabel}")
++        add("Đuôi file khớp loại nén: ${if (facts.extensionMismatch) "no" else "yes"}")
++        add("File nén được giải nén trong giới hạn an toàn của DML. Điều này không bảo đảm mod chạy được trong game.")
++        add("Dung lượng file nén: ${facts.archiveBytes} byte; sau giải nén: ${facts.expandedBytes} byte")
++        add("Số mục trong file nén: ${facts.acceptedEntries}; số file đã giải nén: ${facts.completedFiles}")
+         fun observed(value: Boolean?) = when (value) { true -> "yes"; false -> "no"; null -> "unknown" }
+-        add("Encrypted: ${observed(facts.variant.encrypted)}")
+-        add("Split across volumes: ${observed(facts.variant.multipart)}")
+-        add("Solid: ${observed(facts.variant.solid)}")
+-        add("Compression method codes: ${facts.variant.compressionMethods?.sorted()?.joinToString()?.ifEmpty { "no regular files" } ?: "unknown"}")
++        add("Mã hóa: ${observed(facts.variant.encrypted)}")
++        add("Chia nhiều phần: ${observed(facts.variant.multipart)}")
++        add("Nén liền khối: ${observed(facts.variant.solid)}")
++        add("Mã phương thức nén: ${facts.variant.compressionMethods?.sorted()?.joinToString()?.ifEmpty { "no regular files" } ?: "unknown"}")
+         val storage = facts.storage
+-        add("Extraction storage at the last check: ${storage?.availableBytes?.let { "$it bytes available" } ?: "not measured"}")
+-        storage?.let { add("Extraction headroom: ${it.minimumFreeSpaceBytes} bytes. Checked at: " +
++        add("Dung lượng giải nén ở lần kiểm tra cuối: ${storage?.availableBytes?.let { "$it bytes available" } ?: "not measured"}")
++        storage?.let { add("Dung lượng trống cần chừa: ${it.minimumFreeSpaceBytes} byte. Kiểm tra lúc: " +
+             DateFormat.getDateTimeInstance().format(Date(it.observedAtMillis))) }
+-        add("Storage checks covered extraction only, not the remaining installation or deployment. Space may have changed.")
+-        add("Installer: ${installerTypeLabel(inspection.installerType)}")
++        add("Chỉ kiểm tra dung lượng cho bước giải nén, không gồm cài đặt hay triển khai. Dung lượng có thể đã thay đổi.")
++        add("Trình cài đặt: ${installerTypeLabel(inspection.installerType)}")
+         inspection.layoutIssue?.let { add(it) }
+-        add("Unpacking an archive does not mean installation or deployment finished.")
++        add("Giải nén xong không có nghĩa là đã cài hay triển khai xong.")
+     }
+ }
+diff --git a/app/src/main/java/com/shonkware/droidmodloader/ui/ArchiveLibraryComponents.kt b/app/src/main/java/com/shonkware/droidmodloader/ui/ArchiveLibraryComponents.kt
+index 02f7cc9..e523237 100644
+--- a/app/src/main/java/com/shonkware/droidmodloader/ui/ArchiveLibraryComponents.kt
++++ b/app/src/main/java/com/shonkware/droidmodloader/ui/ArchiveLibraryComponents.kt
+@@ -50,24 +50,24 @@ fun ArchiveFolderSetupDialog(
+     AlertDialog(
+         onDismissRequest = onDismiss,
+         title = {
+-            Text("Choose your mod archive folder")
++            Text("Chọn thư mục chứa file mod nén")
+         },
+         text = {
+             Text(
+-                "Select the folder where you keep downloaded mod archives. " +
+-                    "DML will scan files directly inside it for ZIP, 7Z, and RAR archives " +
+-                    "and remember the folder. When you install a mod, DML uses a temporary archive copy " +
+-                    "rather than keeping another archive. The original file stays where it is."
++                "Chọn thư mục bạn lưu các file mod đã tải. " +
++                    "DML sẽ quét các file ZIP, 7Z và RAR nằm trực tiếp trong đó " +
++                    "và ghi nhớ thư mục. Khi cài mod, DML dùng một bản sao tạm " +
++                    "chứ không giữ thêm một file nén. File gốc vẫn ở nguyên chỗ cũ."
+             )
+         },
+         confirmButton = {
+             Button(onClick = onChooseFolder) {
+-                Text("Choose Folder")
++                Text("Chọn thư mục")
+             }
+         },
+         dismissButton = {
+             TextButton(onClick = onDismiss) {
+-                Text("Cancel")
++                Text("Hủy")
+             }
+         }
+     )
+@@ -137,7 +137,7 @@ fun ArchiveLibraryPanelDialog(
+                 ) {
+                     Column(modifier = Modifier.fillMaxWidth()) {
+                         Text(
+-                            text = "Archive Library",
++                            text = "Thư viện file nén",
+                             style = MaterialTheme.typography.titleLarge,
+                             fontWeight = FontWeight.Bold
+                         )
+@@ -156,7 +156,7 @@ fun ArchiveLibraryPanelDialog(
+                             onClick = onRefresh,
+                             enabled = controlsEnabled,
+                             modifier = Modifier.semantics {
+-                                contentDescription = "Refresh archive list"
++                                contentDescription = "Làm mới danh sách"
+                             }
+                         ) {
+                             Text(
+@@ -169,18 +169,18 @@ fun ArchiveLibraryPanelDialog(
+                             onClick = onChangeFolder,
+                             enabled = controlsEnabled
+                         ) {
+-                            Text("Folder")
++                            Text("Thư mục")
+                         }
+ 
+                         if (archiveImportInProgress) {
+                             TextButton(
+                                 onClick = onCancelArchiveImport
+                             ) {
+-                                Text("Cancel Import")
++                                Text("Hủy nhập")
+                             }
+                         } else {
+                             Button(onClick = onClose) {
+-                                Text("Close")
++                                Text("Đóng")
+                             }
+                         }
+                     }
+@@ -207,14 +207,14 @@ fun ArchiveLibraryPanelDialog(
+                             enabled = controlsEnabled,
+                             onClick = { showCleanupConfirmation = true }
+                         ) {
+-                            Text("Remove Old DML Copies…")
++                            Text("Xóa bản sao DML cũ…")
+                         }
+                     }
+                     item(key = "archive-search") {
+                         OutlinedTextField(
+                             value = searchText,
+                             onValueChange = onSearchTextChanged,
+-                            label = { Text("Search archives") },
++                            label = { Text("Tìm file nén") },
+                             singleLine = true,
+                             modifier = Modifier.fillMaxWidth()
+                         )
+@@ -251,14 +251,14 @@ fun ArchiveLibraryPanelDialog(
+     if (showCleanupConfirmation) {
+         AlertDialog(
+             onDismissRequest = { showCleanupConfirmation = false },
+-            title = { Text("Remove old DML archive copies?") },
++            title = { Text("Xóa các bản sao file nén cũ của DML?") },
+             text = {
+                 Column(Modifier.verticalScroll(rememberScrollState())) {
+                     Text(
+-                        "Checks all stored profiles and removes only old DML copies that match a separate " +
+-                            "surviving original byte for byte. Originals, installer sessions, and import history " +
+-                            "stay unchanged. Missing, changed, selected, or uncertain files are preserved. " +
+-                            "Verification reads both archives and can take time. Results appear in the log."
++                        "Kiểm tra mọi hồ sơ đã lưu và chỉ xóa bản sao cũ của DML khi khớp từng byte " +
++                            "với một file gốc riêng vẫn còn. File gốc, phiên cài đặt và lịch sử nhập " +
++                            "được giữ nguyên. File thiếu, đã đổi, đang chọn hoặc không chắc chắn sẽ được giữ lại. " +
++                            "Việc xác minh đọc cả hai file nên có thể lâu. Kết quả hiện trong nhật ký."
+                     )
+                 }
+             },
+@@ -266,10 +266,10 @@ fun ArchiveLibraryPanelDialog(
+                 TextButton(enabled = controlsEnabled, onClick = {
+                     showCleanupConfirmation = false
+                     onCleanOldArchiveCopies()
+-                }) { Text("Remove Copies") }
++                }) { Text("Xóa bản sao") }
+             },
+             dismissButton = {
+-                TextButton(onClick = { showCleanupConfirmation = false }) { Text("Cancel") }
++                TextButton(onClick = { showCleanupConfirmation = false }) { Text("Hủy") }
+             }
+         )
+     }
+@@ -316,14 +316,14 @@ private fun ArchiveLibraryRow(
+ 
+                 item.installedModName?.takeIf { it.isNotBlank() && it != item.displayName }?.let { installedModName ->
+                     Text(
+-                        text = "Installed as: $installedModName",
++                        text = "Đã cài với tên: $installedModName",
+                         style = MaterialTheme.typography.bodySmall
+                     )
+                 }
+ 
+                 item.version?.takeIf { it.isNotBlank() }?.let { version ->
+                     Text(
+-                        text = "Version: $version",
++                        text = "Phiên bản: $version",
+                         style = MaterialTheme.typography.bodySmall
+                     )
+                 }
+@@ -341,7 +341,7 @@ private fun ArchiveLibraryRow(
+                     Button(
+                         onClick = { onInstallArchive(item.stableId) },
+                         enabled = !operationInProgress
+-                    ) { Text("Install") }
++                    ) { Text("Cài đặt") }
+                 }
+             }
+         }
+@@ -349,7 +349,7 @@ private fun ArchiveLibraryRow(
+ }
+ 
+ private fun buildArchiveFolderSummary(state: ArchiveBrowserUiState): String {
+-    val folderName = state.folderName ?: "Selected folder"
++    val folderName = state.folderName ?: "Thư mục đã chọn"
+     val count = state.items.size
+     val archiveLabel = if (count == 1) "archive" else "archives"
+     return "$folderName • $count $archiveLabel"
+@@ -361,19 +361,19 @@ private fun buildArchiveEmptyMessage(
+ ): String {
+     return when {
+         state.isLoading && state.items.isEmpty() -> {
+-            "Scanning the selected folder..."
++            "Đang quét thư mục đã chọn..."
+         }
+ 
+         state.errorMessage != null -> {
+-            "Use Refresh to try again, or choose a different folder."
++            "Bấm Làm mới để thử lại, hoặc chọn thư mục khác."
+         }
+ 
+         searchText.isNotBlank() -> {
+-            "No archives match your search."
++            "Không có file nén nào khớp."
+         }
+ 
+         else -> {
+-            "No ZIP, 7Z, or RAR archives were found directly inside this folder."
++            "Không tìm thấy file ZIP, 7Z hay RAR nào trong thư mục này."
+         }
+     }
+ }
+@@ -388,17 +388,17 @@ internal fun buildArchiveDetails(item: ArchiveBrowserUiItem): String {
+         }
+ 
+         ArchiveBrowserItemStatus.PREVIOUSLY_INSTALLED -> {
+-            "$format • $size • Previously installed"
++            "$format • $size • Đã từng cài"
+         }
+ 
+         ArchiveBrowserItemStatus.INSTALLED -> {
+-            "$format • $size • Installed"
++            "$format • $size • Đã cài"
+         }
+     }
+ }
+ 
+ internal fun buildNexusSourceText(item: ArchiveBrowserUiItem): String? =
+-    item.nexusGameDomain?.takeIf { it.isNotBlank() }?.let { "Nexus game: $it" }
++    item.nexusGameDomain?.takeIf { it.isNotBlank() }?.let { "Game trên Nexus: $it" }
+ 
+ internal fun formatArchiveSize(sizeBytes: Long): String {
+     if (sizeBytes < 1024L) return "$sizeBytes B"
+diff --git a/app/src/main/java/com/shonkware/droidmodloader/ui/DashboardStatusCards.kt b/app/src/main/java/com/shonkware/droidmodloader/ui/DashboardStatusCards.kt
+index aa5da17..2fd8115 100644
+--- a/app/src/main/java/com/shonkware/droidmodloader/ui/DashboardStatusCards.kt
++++ b/app/src/main/java/com/shonkware/droidmodloader/ui/DashboardStatusCards.kt
+@@ -78,7 +78,7 @@ fun StatusCard(
+             ) {
+                 Column(modifier = Modifier.weight(1f)) {
+                     Text(
+-                        text = "Profile: $activeProfileName",
++                        text = "Hồ sơ: $activeProfileName",
+                         fontWeight = FontWeight.Bold
+                     )
+ 
+@@ -89,46 +89,46 @@ fun StatusCard(
+                 }
+ 
+                 DmlButtons.Secondary(
+-                    text = "Manage Profiles",
++                    text = "Quản lý hồ sơ",
+                     onClick = onOpenProfileDialog
+                 )
+             }
+ 
+             Text(
+                 text = if (realDeployEnabled) {
+-                    "Deploy to: Game folders"
++                    "Triển khai tới: Thư mục game"
+                 } else {
+-                    "Deploy to: Test folders"
++                    "Triển khai tới: Thư mục thử"
+                 },
+                 style = MaterialTheme.typography.bodySmall
+             )
+ 
+             Text(
+                 text = if (dataTargetReady) {
+-                    "Data folder: selected"
++                    "Thư mục Data: đã chọn"
+                 } else {
+-                    "Data folder: not selected"
++                    "Thư mục Data: chưa chọn"
+                 },
+                 style = MaterialTheme.typography.bodySmall
+             )
+ 
+             Text(
+                 text = if (rootTargetReady) {
+-                    "Game Root folder: selected"
++                    "Thư mục gốc game: đã chọn"
+                 } else {
+-                    "Game Root folder: not selected"
++                    "Thư mục gốc game: chưa chọn"
+                 },
+                 style = MaterialTheme.typography.bodySmall
+             )
+ 
+             if (!rootTargetReady) {
+                 Text(
+-                    text = "Choose the game's main folder so DML can check it and find its Data folder.",
++                    text = "Chọn thư mục chính của game để DML kiểm tra và tìm thư mục Data.",
+                     style = MaterialTheme.typography.bodySmall
+                 )
+             }
+ 
+-            Text("Status: $lastOperationStatus")
++            Text("Trạng thái: $lastOperationStatus")
+ 
+             if (summaryText.isNotBlank()) {
+                 Text(summaryText)
+@@ -148,15 +148,15 @@ fun QuickStartCard() {
+             modifier = Modifier.padding(16.dp),
+             verticalArrangement = Arrangement.spacedBy(6.dp)
+         ) {
+-            Text("Quick Start", fontWeight = FontWeight.Bold)
+-
+-            Text("1. Choose the installed game's main folder.")
+-            Text("2. DML checks that folder and finds Data automatically.")
+-            Text("3. Install a mod archive.")
+-            Text("4. Check the mod list and plugin list.")
+-            Text("5. Choose Deploy Mods to copy enabled mod files.")
+-            Text("6. Choose Apply Plugin Changes to save the game's plugin list if needed.")
+-            Text("7. Share logs if something looks wrong.")
++            Text("Bắt đầu nhanh", fontWeight = FontWeight.Bold)
++
++            Text("1. Chọn thư mục chính của game đã cài.")
++            Text("2. DML kiểm tra và tự tìm Data.")
++            Text("3. Cài một file mod nén.")
++            Text("4. Xem danh sách mod và plugin.")
++            Text("5. Chọn Triển khai mod để chép các file mod đang bật.")
++            Text("6. Chọn Áp dụng plugin để lưu danh sách plugin của game nếu cần.")
++            Text("7. Chia sẻ nhật ký nếu có gì bất thường.")
+         }
+     }
+ }
+@@ -177,24 +177,24 @@ fun MainActionsCard(
+             modifier = Modifier.padding(16.dp),
+             verticalArrangement = Arrangement.spacedBy(8.dp)
+         ) {
+-            Text("Main Actions", fontWeight = FontWeight.Bold)
++            Text("Thao tác chính", fontWeight = FontWeight.Bold)
+ 
+             DmlButtons.Primary(
+-                text = "Install Mod",
++                text = "Cài mod",
+                 enabled = !operationInProgress,
+                 onClick = onInstallMod,
+                 modifier = Modifier.fillMaxWidth()
+             )
+ 
+             DmlButtons.Primary(
+-                text = "Deploy Mods",
++                text = "Triển khai mod",
+                 enabled = !operationInProgress,
+                 onClick = onDeployMods,
+                 modifier = Modifier.fillMaxWidth()
+             )
+ 
+             DmlButtons.Primary(
+-                text = "Apply Plugin Changes",
++                text = "Áp dụng plugin",
+                 enabled = !operationInProgress,
+                 onClick = onWriteLoadOrderFiles,
+                 modifier = Modifier.fillMaxWidth()
+diff --git a/app/src/main/java/com/shonkware/droidmodloader/ui/DeploymentSettingsComponents.kt b/app/src/main/java/com/shonkware/droidmodloader/ui/DeploymentSettingsComponents.kt
+index c5902cf..9e2414e 100644
+--- a/app/src/main/java/com/shonkware/droidmodloader/ui/DeploymentSettingsComponents.kt
++++ b/app/src/main/java/com/shonkware/droidmodloader/ui/DeploymentSettingsComponents.kt
+@@ -34,40 +34,40 @@ fun DeploymentSettingsCard(
+             modifier = Modifier.padding(16.dp),
+             verticalArrangement = Arrangement.spacedBy(8.dp)
+         ) {
+-            Text("Game Folders", fontWeight = FontWeight.Bold)
++            Text("Thư mục game", fontWeight = FontWeight.Bold)
+ 
+             Text(
+-                text = "Game folder: $selectedRootPathText",
++                text = "Thư mục game: $selectedRootPathText",
+                 style = MaterialTheme.typography.bodySmall
+             )
+ 
+             Text(
+-                text = "Data folder: $selectedDataPathText",
++                text = "Thư mục Data: $selectedDataPathText",
+                 style = MaterialTheme.typography.bodySmall
+             )
+ 
+             Text(
+-                text = "Choose the installed game's main folder. DML checks it and finds the Data folder automatically.",
++                text = "Chọn thư mục chính của game đã cài. DML sẽ kiểm tra và tự tìm thư mục Data.",
+                 style = MaterialTheme.typography.bodySmall
+             )
+ 
+             DmlButtons.Secondary(
+-                text = "Change Game Folder",
++                text = "Đổi thư mục game",
+                 onClick = onPickTargetFolder,
+                 modifier = Modifier.fillMaxWidth()
+             )
+ 
+             DmlButtons.Primary(
+-                text = "Save Settings",
++                text = "Lưu cài đặt",
+                 onClick = onSaveSettings,
+                 modifier = Modifier.fillMaxWidth()
+             )
+ 
+             DmlButtons.Secondary(
+                 text = if (secondScreenEnabled) {
+-                    "Hide Plugins on Second Screen"
++                    "Ẩn plugin trên màn hình phụ"
+                 } else {
+-                    "Show Plugins on Second Screen"
++                    "Hiện plugin trên màn hình phụ"
+                 },
+                 onClick = onToggleSecondScreen,
+                 modifier = Modifier.fillMaxWidth()
+diff --git a/app/src/main/java/com/shonkware/droidmodloader/ui/DeveloperToolsComponents.kt b/app/src/main/java/com/shonkware/droidmodloader/ui/DeveloperToolsComponents.kt
+index f49886c..f761d72 100644
+--- a/app/src/main/java/com/shonkware/droidmodloader/ui/DeveloperToolsComponents.kt
++++ b/app/src/main/java/com/shonkware/droidmodloader/ui/DeveloperToolsComponents.kt
+@@ -32,10 +32,10 @@ fun DeveloperToolsCard(
+             modifier = Modifier.padding(16.dp),
+             verticalArrangement = Arrangement.spacedBy(8.dp)
+         ) {
+-            Text("Developer Tools", fontWeight = FontWeight.Bold)
++            Text("Công cụ nhà phát triển", fontWeight = FontWeight.Bold)
+ 
+             Text(
+-                text = "Advanced diagnostics for testing current profile state. Most users should not need these every day.",
++                text = "Chẩn đoán nâng cao để kiểm tra hồ sơ hiện tại. Đa số người dùng không cần dùng thường xuyên.",
+                 style = MaterialTheme.typography.bodySmall
+             )
+ 
+@@ -44,11 +44,11 @@ fun DeveloperToolsCard(
+                 onClick = onBuildResolvedDataGraph,
+                 modifier = Modifier.fillMaxWidth()
+             ) {
+-                Text("Build Resolved Graph Summary")
++                Text("Tạo tóm tắt đồ thị phân giải")
+             }
+ 
+             Text(
+-                text = "Developer check: builds the current profile's resolved game view summary without deploying or modifying target files.",
++                text = "Kiểm tra cho nhà phát triển: tạo tóm tắt góc nhìn game của hồ sơ mà không triển khai hay sửa file đích.",
+                 style = MaterialTheme.typography.bodySmall
+             )
+ 
+@@ -57,11 +57,11 @@ fun DeveloperToolsCard(
+                 onClick = onBuildDeploymentPlan,
+                 modifier = Modifier.fillMaxWidth()
+             ) {
+-                Text("Build Deploy Plan Summary")
++                Text("Tạo tóm tắt kế hoạch triển khai")
+             }
+ 
+             Text(
+-                text = "Developer check: compares the current resolved winners against the saved deploy manifests. No files are changed.",
++                text = "Kiểm tra cho nhà phát triển: so file thắng hiện tại với bản kê đã lưu. Không file nào bị đổi.",
+                 style = MaterialTheme.typography.bodySmall
+             )
+ 
+@@ -70,11 +70,11 @@ fun DeveloperToolsCard(
+                 onClick = onShowArchiveLibrarySummary,
+                 modifier = Modifier.fillMaxWidth()
+             ) {
+-                Text("Show Archive Library Summary")
++                Text("Xem tóm tắt thư viện file nén")
+             }
+ 
+             Text(
+-                text = "Developer check: lists saved imported archive metadata for the active profile without changing files.",
++                text = "Kiểm tra cho nhà phát triển: liệt kê thông tin file nén đã nhập của hồ sơ đang dùng, không đổi file.",
+                 style = MaterialTheme.typography.bodySmall
+             )
+ 
+diff --git a/app/src/main/java/com/shonkware/droidmodloader/ui/DirectFolderBrowserComponents.kt b/app/src/main/java/com/shonkware/droidmodloader/ui/DirectFolderBrowserComponents.kt
+index 084ef96..4622cc2 100644
+--- a/app/src/main/java/com/shonkware/droidmodloader/ui/DirectFolderBrowserComponents.kt
++++ b/app/src/main/java/com/shonkware/droidmodloader/ui/DirectFolderBrowserComponents.kt
+@@ -41,11 +41,11 @@ fun DirectFolderBrowserDialog(
+             Column(
+                 verticalArrangement = Arrangement.spacedBy(8.dp)
+             ) {
+-                Text(state.currentPath ?: "Shared storage roots")
++                Text(state.currentPath ?: "Vùng lưu trữ chung")
+ 
+                 if (state.currentPath != null) {
+                     TextButton(onClick = onNavigateUp) {
+-                        Text(if (state.parentPath == null) "Storage Roots" else "Up")
++                        Text(if (state.parentPath == null) "Vùng lưu trữ" else "Lên")
+                     }
+                 }
+ 
+@@ -54,7 +54,7 @@ fun DirectFolderBrowserDialog(
+                 }
+ 
+                 if (requireWritable && state.canSelectCurrent && !state.currentWritable) {
+-                    Text("This folder is not writable and cannot be selected as a deployment target.")
++                    Text("Thư mục này không ghi được nên không thể chọn làm đích triển khai.")
+                 }
+ 
+                 LazyColumn(
+@@ -76,7 +76,7 @@ fun DirectFolderBrowserDialog(
+                             Column {
+                                 Text(entry.name)
+                                 if (!entry.writable) {
+-                                    Text("Read only")
++                                    Text("Chỉ đọc")
+                                 }
+                             }
+                         }
+@@ -90,12 +90,12 @@ fun DirectFolderBrowserDialog(
+                 onClick = onSelectCurrent,
+                 enabled = currentCanBeSelected
+             ) {
+-                Text("Use This Folder")
++                Text("Dùng thư mục này")
+             }
+         },
+         dismissButton = {
+             TextButton(onClick = onCancel) {
+-                Text("Cancel")
++                Text("Hủy")
+             }
+         }
+     )
+diff --git a/app/src/main/java/com/shonkware/droidmodloader/ui/FullscreenPanelComponents.kt b/app/src/main/java/com/shonkware/droidmodloader/ui/FullscreenPanelComponents.kt
+index 1777a68..dcf18f7 100644
+--- a/app/src/main/java/com/shonkware/droidmodloader/ui/FullscreenPanelComponents.kt
++++ b/app/src/main/java/com/shonkware/droidmodloader/ui/FullscreenPanelComponents.kt
+@@ -87,7 +87,7 @@ fun ModsPanelDialog(
+                     verticalAlignment = Alignment.CenterVertically
+                 ) {
+                     Text(
+-                        text = "Mods",
++                        text = "Mod",
+                         style = MaterialTheme.typography.titleLarge,
+                         fontWeight = FontWeight.Bold
+                     )
+@@ -100,17 +100,17 @@ fun ModsPanelDialog(
+                         Button(onClick = {
+                             onApplyModOrder(orderedMods.map { it.id })
+                         }) {
+-                            Text("Save Order")
++                            Text("Lưu thứ tự")
+                         }
+ 
+                         Button(onClick = onClose) {
+-                            Text("Close")
++                            Text("Đóng")
+                         }
+                     }
+                 }
+ 
+                 Text(
+-                    text = "Long-press and drag ☰ to reorder. Tap Save Order when done.",
++                    text = "Nhấn giữ và kéo ☰ để sắp xếp. Xong thì bấm Lưu thứ tự.",
+                     style = MaterialTheme.typography.bodySmall
+                 )
+ 
+@@ -209,7 +209,7 @@ fun PluginsPanelDialog(
+                     verticalAlignment = Alignment.CenterVertically
+                 ) {
+                     Text(
+-                        text = "Plugins",
++                        text = "Plugin",
+                         style = MaterialTheme.typography.titleLarge,
+                         fontWeight = FontWeight.Bold
+                     )
+@@ -218,17 +218,17 @@ fun PluginsPanelDialog(
+                         Button(onClick = {
+                             onApplyPluginOrder(orderedPlugins.map { it.normalizedPath })
+                         }) {
+-                            Text("Save Order")
++                            Text("Lưu thứ tự")
+                         }
+ 
+                         Button(onClick = onClose) {
+-                            Text("Close")
++                            Text("Đóng")
+                         }
+                     }
+                 }
+ 
+                 Text(
+-                    text = "Long-press and drag ☰ to reorder unlocked plugins. Official plugins stay pinned.",
++                    text = "Nhấn giữ và kéo ☰ để sắp xếp plugin chưa khóa. Plugin chính thức được ghim cố định.",
+                     style = MaterialTheme.typography.bodySmall
+                 )
+ 
+diff --git a/app/src/main/java/com/shonkware/droidmodloader/ui/InfoPopover.kt b/app/src/main/java/com/shonkware/droidmodloader/ui/InfoPopover.kt
+index b627f50..d4e849a 100644
+--- a/app/src/main/java/com/shonkware/droidmodloader/ui/InfoPopover.kt
++++ b/app/src/main/java/com/shonkware/droidmodloader/ui/InfoPopover.kt
+@@ -144,7 +144,7 @@ fun InfoPopover(
+         onClick = { state.active = if (expanded) null else InfoPopoverEntry(identity, text, anchor) },
+         modifier = modifier.semantics {
+             contentDescription = accessibilityLabel
+-            stateDescription = if (expanded) "Expanded" else "Collapsed"
++            stateDescription = if (expanded) "Đã mở rộng" else "Đã thu gọn"
+         }.onGloballyPositioned { anchor = it.boundsInWindow() }
+     ) {
+         Text("ⓘ", style = MaterialTheme.typography.titleLarge)
+diff --git a/app/src/main/java/com/shonkware/droidmodloader/ui/InstallerDialogComponents.kt b/app/src/main/java/com/shonkware/droidmodloader/ui/InstallerDialogComponents.kt
+index 9d4e835..7fd33b3 100644
+--- a/app/src/main/java/com/shonkware/droidmodloader/ui/InstallerDialogComponents.kt
++++ b/app/src/main/java/com/shonkware/droidmodloader/ui/InstallerDialogComponents.kt
+@@ -75,14 +75,14 @@ fun InstallerChoiceDialog(
+                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                         if (editor) {
+-                            TextButton(enabled = !busy, onClick = { finishNameInput(); onAction(InstallerDialogAction.Back) }) { Text("Back") }
++                            TextButton(enabled = !busy, onClick = { finishNameInput(); onAction(InstallerDialogAction.Back) }) { Text("Quay lại") }
+                         }
+-                        Text("Install Mod", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
++                        Text("Cài mod", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                         if (wideEditor) InstallerModName(choices.modName, busy, onAction, Modifier.weight(1f))
+                     }
+                     if (!wideEditor) InstallerModName(choices.modName, busy, onAction, Modifier.fillMaxWidth())
+                     if (editor) {
+-                        Text(if (files) "Content" else "Install Options", fontWeight = FontWeight.Bold)
++                        Text(if (files) "Nội dung" else "Tùy chọn cài đặt", fontWeight = FontWeight.Bold)
+                         LazyColumn(
+                             Modifier.weight(1f).fillMaxWidth()
+                                 .border(1.dp, DmlColors.BorderDim, MaterialTheme.shapes.small)
+@@ -91,10 +91,10 @@ fun InstallerChoiceDialog(
+                             if (files) {
+                                 item {
+                                     Column(Modifier.padding(8.dp)) {
+-                                        Text("Data folder: ${choices.proposal?.rootPath?.ifEmpty { "Archive root" } ?: "Archive root"}",
++                                        Text("Thư mục Data: ${choices.proposal?.rootPath?.ifEmpty { "Archive root" } ?: "Archive root"}",
+                                             style = MaterialTheme.typography.bodySmall)
+                                         TextButton(enabled = !busy, onClick = { finishNameInput(); onAction(InstallerDialogAction.Root("")) }) {
+-                                            Text("Reset to Archive Root")
++                                            Text("Về gốc file nén")
+                                         }
+                                     }
+                                 }
+@@ -119,7 +119,7 @@ fun InstallerChoiceDialog(
+                                     }
+                                 }
+                                 item {
+-                                    Text("Choose Files uses the archive contents instead of installer options.",
++                                    Text("Chọn file sẽ dùng nội dung file nén thay cho các tùy chọn của trình cài đặt.",
+                                         Modifier.padding(8.dp), style = MaterialTheme.typography.bodySmall)
+                                 }
+                             }
+@@ -131,14 +131,14 @@ fun InstallerChoiceDialog(
+                         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                         if (!files) {
+                             TextButton(enabled = !busy, onClick = { finishNameInput(); onAction(InstallerDialogAction.ChooseFiles) }) {
+-                                Text("Choose Files", maxLines = 1)
++                                Text("Chọn file", maxLines = 1)
+                             }
+                         }
+                         Spacer(Modifier.weight(1f))
+-                        TextButton(onClick = onCancel) { Text("Cancel", maxLines = 1) }
++                        TextButton(onClick = onCancel) { Text("Hủy", maxLines = 1) }
+                         Button(enabled = !busy && choices.layoutError == null,
+                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+-                            onClick = { finishNameInput(); onAction(InstallerDialogAction.Install) }) { Text("Install", maxLines = 1) }
++                            onClick = { finishNameInput(); onAction(InstallerDialogAction.Install) }) { Text("Cài đặt", maxLines = 1) }
+                     }
+                 }
+             }
+@@ -146,31 +146,31 @@ fun InstallerChoiceDialog(
+     }
+     if (choices.showUnrecognized) {
+         AlertDialog(onDismissRequest = { onAction(InstallerDialogAction.DismissConfirmation) },
+-            text = { Text("This mod's file structure is unrecognized.") },
+-            confirmButton = { TextButton(onClick = { onAction(InstallerDialogAction.InstallAnyway) }) { Text("Install Anyway") } },
+-            dismissButton = { TextButton(onClick = { onAction(InstallerDialogAction.DismissConfirmation) }) { Text("Cancel") } })
++            text = { Text("Không nhận dạng được cấu trúc file của mod này.") },
++            confirmButton = { TextButton(onClick = { onAction(InstallerDialogAction.InstallAnyway) }) { Text("Vẫn cài") } },
++            dismissButton = { TextButton(onClick = { onAction(InstallerDialogAction.DismissConfirmation) }) { Text("Hủy") } })
+     }
+     if (choices.showExisting) {
+         AlertDialog(onDismissRequest = { onAction(InstallerDialogAction.DismissConfirmation) },
+-            title = { Text("A mod named “${choices.modName}” already exists.") },
++            title = { Text("Đã có mod tên “${choices.modName}”.") },
+             text = {
+                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+-                    Text("Add / Update Files keeps existing files and replaces matching files with the new ones.")
++                    Text("Thêm / Cập nhật giữ file cũ và thay file trùng bằng file mới.")
+                     TextButton(onClick = { onAction(InstallerDialogAction.Existing(ExistingModAction.ADD_UPDATE)) }) {
+-                        Text("Add / Update Files")
++                        Text("Thêm / Cập nhật")
+                     }
+-                    Text("Replace removes existing files and installs only the new selection.")
++                    Text("Thay thế sẽ xóa file cũ và chỉ cài những gì mới chọn.")
+                 }
+             },
+-            confirmButton = { TextButton(onClick = { onAction(InstallerDialogAction.Existing(ExistingModAction.REPLACE)) }) { Text("Replace") } },
+-            dismissButton = { TextButton(onClick = { onAction(InstallerDialogAction.DismissConfirmation) }) { Text("Cancel") } })
++            confirmButton = { TextButton(onClick = { onAction(InstallerDialogAction.Existing(ExistingModAction.REPLACE)) }) { Text("Thay thế") } },
++            dismissButton = { TextButton(onClick = { onAction(InstallerDialogAction.DismissConfirmation) }) { Text("Hủy") } })
+     }
+ }
+ 
+ @Composable
+ private fun InstallerModName(name: String, busy: Boolean, onAction: (InstallerDialogAction) -> Unit, modifier: Modifier) {
+     OutlinedTextField(value = name, onValueChange = { onAction(InstallerDialogAction.Name(it)) },
+-        label = { Text("Mod name") }, singleLine = true, enabled = !busy, modifier = modifier)
++        label = { Text("Tên mod") }, singleLine = true, enabled = !busy, modifier = modifier)
+ }
+ 
+ @Composable
+@@ -187,14 +187,14 @@ private fun ManualInstallerEntryRow(
+     Row(Modifier.fillMaxWidth().padding(start = (row.depth.coerceAtMost(8) * 12).dp),
+         verticalAlignment = Alignment.CenterVertically) {
+         if (row.directory) {
+-            TextButton(modifier = Modifier.size(48.dp).semantics { contentDescription = "Expand ${row.path}" },
++            TextButton(modifier = Modifier.size(48.dp).semantics { contentDescription = "Mở rộng ${row.path}" },
+                 contentPadding = PaddingValues(0.dp), enabled = !busy,
+                 onClick = { finishNameInput(); onAction(InstallerDialogAction.Expand(row.path)) }) {
+                 Text(if (row.path in choices.expanded) "▾" else "▸")
+             }
+         } else Spacer(Modifier.width(48.dp))
+         TriStateCheckbox(
+-            modifier = Modifier.semantics { contentDescription = "Include ${row.path}" },
++            modifier = Modifier.semantics { contentDescription = "Bao gồm ${row.path}" },
+             state = if (!row.included) ToggleableState.Off else if (row.partial) ToggleableState.Indeterminate else ToggleableState.On,
+             enabled = !busy && row.enabled,
+             onClick = { finishNameInput(); onAction(InstallerDialogAction.Include(row.path, !row.included || row.partial)) })
+@@ -206,14 +206,14 @@ private fun ManualInstallerEntryRow(
+             fontWeight = if (choices.selectedFolder == row.path) FontWeight.Bold else FontWeight.Normal)
+         if (row.directory) {
+             Box {
+-                IconButton(enabled = !busy, modifier = Modifier.semantics { contentDescription = "Folder actions ${row.path}" },
++                IconButton(enabled = !busy, modifier = Modifier.semantics { contentDescription = "Thao tác thư mục ${row.path}" },
+                     onClick = {
+                         finishNameInput()
+                         onAction(InstallerDialogAction.SelectFolder(row.path))
+                         menuOpen = true
+                     }) { Text("⋮", fontSize = 22.sp) }
+                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+-                    DropdownMenuItem(text = { Text("Use as Data Folder") }, onClick = {
++                    DropdownMenuItem(text = { Text("Dùng làm thư mục Data") }, onClick = {
+                         menuOpen = false
+                         onAction(InstallerDialogAction.Root(row.path))
+                     })
+diff --git a/app/src/main/java/com/shonkware/droidmodloader/ui/MainActivityUiState.kt b/app/src/main/java/com/shonkware/droidmodloader/ui/MainActivityUiState.kt
+index 6d0d6eb..5dc0083 100644
+--- a/app/src/main/java/com/shonkware/droidmodloader/ui/MainActivityUiState.kt
++++ b/app/src/main/java/com/shonkware/droidmodloader/ui/MainActivityUiState.kt
+@@ -164,7 +164,7 @@ internal class MutableMainActivityUiState : MainActivityUiState {
+     override var activeProfileId by mutableStateOf<String?>(null)
+     override var profileNameText by mutableStateOf("Default")
+     override var profileOptions by mutableStateOf<List<GameProfile>>(emptyList())
+-    override var activeProfileName by mutableStateOf("No profile")
++    override var activeProfileName by mutableStateOf("Chưa có hồ sơ")
+     override var showProfileDialog by mutableStateOf(false)
+     override var setupGameId by mutableStateOf("skyrim_le")
+     override var setupGameDisplayName by mutableStateOf("Skyrim Legendary Edition")
+@@ -180,10 +180,10 @@ internal class MutableMainActivityUiState : MainActivityUiState {
+     override var newProfileRootPathText by mutableStateOf("")
+     override var developerTapCount = 0
+     override var developerModeEnabled by mutableStateOf(false)
+-    override var lastOperationStatus by mutableStateOf("Ready.")
++    override var lastOperationStatus by mutableStateOf("Sẵn sàng.")
+     override var operationHistoryPresentation by mutableStateOf(OperationHistoryPresentation())
+     override var logText by mutableStateOf("")
+-    override var summaryText by mutableStateOf("Loading...")
++    override var summaryText by mutableStateOf("Đang tải...")
+     override var deploymentHealth by mutableStateOf<DeploymentHealth?>(null)
+     override var deploymentHealthContext by mutableStateOf<List<String>>(emptyList())
+     override var visibleMods by mutableStateOf<List<Mod>>(emptyList())
+diff --git a/app/src/main/java/com/shonkware/droidmodloader/ui/MainScreen.kt b/app/src/main/java/com/shonkware/droidmodloader/ui/MainScreen.kt
+index d5dd8a8..c39bdb6 100644
+--- a/app/src/main/java/com/shonkware/droidmodloader/ui/MainScreen.kt
++++ b/app/src/main/java/com/shonkware/droidmodloader/ui/MainScreen.kt
+@@ -97,7 +97,7 @@ data class DashboardUiState(
+     val allFilesAccessRequired: Boolean = false,
+     val allFilesAccessGranted: Boolean = true,
+     val showDirectFolderBrowser: Boolean = false,
+-    val directFolderBrowserTitle: String = "Choose Folder",
++    val directFolderBrowserTitle: String = "Chọn thư mục",
+     val directFolderBrowserRequiresWritable: Boolean = false,
+     val directFolderBrowserState: DirectFolderBrowserState = DirectFolderBrowserState(),
+     val archiveImportInProgress: Boolean,
+@@ -238,7 +238,7 @@ private fun MainDashboardScreen(
+ 
+                 val visibleNotifications = state.appAttention.filterNot { it.id in state.dismissedAttentionIds }
+                 if (visibleNotifications.isNotEmpty()) {
+-                    Text("Notifications")
++                    Text("Thông báo")
+                 }
+                 visibleNotifications.forEach { attention ->
+                         AppAttentionCard(
+@@ -329,14 +329,14 @@ private fun MainDashboardScreen(
+                     AlertDialog(
+                         onDismissRequest = actions.onCloseDeployRecoveryDetails,
+                         title = {
+-                            Text("Recovery Details")
++                            Text("Chi tiết khôi phục")
+                         },
+                         text = {
+                             Text(state.deployRecoveryWarningText, modifier = Modifier.verticalScroll(rememberScrollState()))
+                         },
+                         confirmButton = {
+                             TextButton(onClick = actions.onCloseDeployRecoveryDetails) {
+-                                Text("Close")
++                                Text("Đóng")
+                             }
+                         }
+                     )
+@@ -558,23 +558,23 @@ fun DroidModLoaderScreen(
+         AlertDialog(
+             onDismissRequest = actions.onCancelForceFullRedeploy,
+             title = {
+-                Text("Force Full Redeploy")
++                Text("Buộc triển khai lại toàn bộ")
+             },
+             text = {
+                 Text(
+-                    "This will rewrite every currently managed file for this profile.\n\n" +
+-                            "It will not intentionally delete unmanaged files, but it can replace files already managed by Droid Mod Loader.\n\n" +
+-                            "This is not a repair for an interrupted operation. DML blocks it while an earlier deployment or installation still needs recovery."
++                    "Thao tác này ghi lại mọi file đang được quản lý của hồ sơ này.\n\n" +
++                            "Nó không cố xóa file ngoài quản lý, nhưng có thể thay các file Droid Mod Loader đang quản lý.\n\n" +
++                            "Đây không phải cách sửa thao tác bị gián đoạn. DML sẽ chặn khi lần triển khai hoặc cài đặt trước còn cần khôi phục."
+                 )
+             },
+             confirmButton = {
+                 TextButton(onClick = actions.onConfirmForceFullRedeploy) {
+-                    Text("Run Full Redeploy")
++                    Text("Triển khai lại toàn bộ")
+                 }
+             },
+             dismissButton = {
+                 TextButton(onClick = actions.onCancelForceFullRedeploy) {
+-                    Text("Cancel")
++                    Text("Hủy")
+                 }
+             }
+         )
+diff --git a/app/src/main/java/com/shonkware/droidmodloader/ui/ModPreviewComponents.kt b/app/src/main/java/com/shonkware/droidmodloader/ui/ModPreviewComponents.kt
+index 87aa5f1..ab2febc 100644
+--- a/app/src/main/java/com/shonkware/droidmodloader/ui/ModPreviewComponents.kt
++++ b/app/src/main/java/com/shonkware/droidmodloader/ui/ModPreviewComponents.kt
+@@ -53,30 +53,30 @@ fun ModFilePreviewDialog(
+                 verticalArrangement = Arrangement.spacedBy(10.dp)
+             ) {
+                 Text(
+-                    text = "Files: ${preview.modName}",
++                    text = "File: ${preview.modName}",
+                     fontWeight = FontWeight.Bold,
+                     style = MaterialTheme.typography.titleLarge
+                 )
+ 
+-                Text("Winning files: ${preview.winningFiles.size}")
+-                Text("Winners are chosen by mod order; this does not check which files are currently in the game folders.",
++                Text("File thắng: ${preview.winningFiles.size}")
++                Text("File thắng được chọn theo thứ tự mod; phần này không kiểm tra file đang có trong thư mục game.",
+                     style = MaterialTheme.typography.bodySmall)
+-                Text("Overwritten: ${preview.overwrittenFiles.size}")
+-                Text("Data folder files: ${preview.dataFiles.size}")
+-                Text("Game root files: ${preview.gameRootFiles.size}")
+-                Text("Plugins: ${preview.pluginFiles.size}")
+-                Text("Archives: ${preview.archiveFiles.size}")
+-                Text("Config files: ${preview.configFiles.size}")
++                Text("Bị ghi đè: ${preview.overwrittenFiles.size}")
++                Text("File thư mục Data: ${preview.dataFiles.size}")
++                Text("File gốc game: ${preview.gameRootFiles.size}")
++                Text("Plugin: ${preview.pluginFiles.size}")
++                Text("File nén: ${preview.archiveFiles.size}")
++                Text("File cấu hình: ${preview.configFiles.size}")
+ 
+                 if (preview.gameRootFiles.isNotEmpty()) {
+                     Text(
+-                        text = "This mod contains Game Root files. These deploy to the selected Game Root Folder, not the Data folder.",
++                        text = "Mod này có file Game Root. Chúng được triển khai vào thư mục gốc game đã chọn, không phải thư mục Data.",
+                         style = MaterialTheme.typography.bodySmall
+                     )
+                 }
+ 
+                 if (preview.folderSummaries.isEmpty()) {
+-                    Text("No files found.")
++                    Text("Không tìm thấy file.")
+                 } else {
+                     preview.folderSummaries.forEach { summary ->
+                         FolderSummaryRow(summary)
+@@ -84,7 +84,7 @@ fun ModFilePreviewDialog(
+                 }
+ 
+                 Button(onClick = onClose) {
+-                    Text("Close")
++                    Text("Đóng")
+                 }
+             }
+         }
+@@ -123,21 +123,21 @@ fun FolderSummaryRow(
+ 
+             Text(
+                 text = buildString {
+-                    append("Total: ${summary.totalCount}")
++                    append("Tổng: ${summary.totalCount}")
+ 
+                     if (summary.dataFileCount > 0) append(" | Data: ${summary.dataFileCount}")
+-                    if (summary.gameRootFileCount > 0) append(" | Root: ${summary.gameRootFileCount}")
+-                    if (summary.winningCount > 0) append(" | Winning: ${summary.winningCount}")
+-                    if (summary.overwrittenCount > 0) append(" | Overwritten: ${summary.overwrittenCount}")
+-                    if (summary.notDeployedCount > 0) append(" | Not selected: ${summary.notDeployedCount}")
+-                    if (summary.pluginCount > 0) append(" | Plugins: ${summary.pluginCount}")
+-                    if (summary.archiveCount > 0) append(" | Archives: ${summary.archiveCount}")
+-                    if (summary.configCount > 0) append(" | Config files: ${summary.configCount}")
+-                    if (summary.setupCount > 0) append(" | Setup: ${summary.setupCount}")
+-                    if (summary.documentationCount > 0) append(" | Docs: ${summary.documentationCount}")
+-                    if (summary.optionalCount > 0) append(" | Optional: ${summary.optionalCount}")
+-                    if (summary.ignoredCount > 0) append(" | Ignored: ${summary.ignoredCount}")
+-                    if (summary.unknownCount > 0) append(" | Unknown: ${summary.unknownCount}")
++                    if (summary.gameRootFileCount > 0) append(" | Gốc: ${summary.gameRootFileCount}")
++                    if (summary.winningCount > 0) append(" | Thắng: ${summary.winningCount}")
++                    if (summary.overwrittenCount > 0) append(" | Bị ghi đè: ${summary.overwrittenCount}")
++                    if (summary.notDeployedCount > 0) append(" | Không chọn: ${summary.notDeployedCount}")
++                    if (summary.pluginCount > 0) append(" | Plugin: ${summary.pluginCount}")
++                    if (summary.archiveCount > 0) append(" | File nén: ${summary.archiveCount}")
++                    if (summary.configCount > 0) append(" | Cấu hình: ${summary.configCount}")
++                    if (summary.setupCount > 0) append(" | Thiết lập: ${summary.setupCount}")
++                    if (summary.documentationCount > 0) append(" | Tài liệu: ${summary.documentationCount}")
++                    if (summary.optionalCount > 0) append(" | Tùy chọn: ${summary.optionalCount}")
++                    if (summary.ignoredCount > 0) append(" | Bỏ qua: ${summary.ignoredCount}")
++                    if (summary.unknownCount > 0) append(" | Không rõ: ${summary.unknownCount}")
+                 },
+                 style = MaterialTheme.typography.bodySmall
+             )
+diff --git a/app/src/main/java/com/shonkware/droidmodloader/ui/ModsComponents.kt b/app/src/main/java/com/shonkware/droidmodloader/ui/ModsComponents.kt
+index 36a8434..dd49221 100644
+--- a/app/src/main/java/com/shonkware/droidmodloader/ui/ModsComponents.kt
++++ b/app/src/main/java/com/shonkware/droidmodloader/ui/ModsComponents.kt
+@@ -56,22 +56,22 @@ fun ModsCard(
+                 horizontalArrangement = Arrangement.SpaceBetween,
+                 verticalAlignment = Alignment.CenterVertically
+             ) {
+-                Text("Mods", fontWeight = FontWeight.Bold)
++                Text("Mod", fontWeight = FontWeight.Bold)
+ 
+                 DmlButtons.Secondary(
+-                    text = "Fullscreen",
++                    text = "Toàn màn hình",
+                     onClick = onOpenFullscreen
+                 )
+             }
+ 
+             DmlButtons.Secondary(
+-                text = "Open Overwrite Folder",
++                text = "Mở thư mục Overwrite",
+                 onClick = onOpenOverwriteFolder,
+                 modifier = Modifier.fillMaxWidth()
+             )
+ 
+             if (mods.isEmpty()) {
+-                Text("No installed mods found.")
++                Text("Chưa cài mod nào.")
+             } else {
+                 mods.sortedBy { it.priority }.forEach { mod ->
+                     CompactModRow(
+@@ -97,23 +97,23 @@ fun ModContentSummary(
+         modifier = Modifier.fillMaxWidth(),
+         verticalArrangement = Arrangement.spacedBy(4.dp)
+     ) {
+-        Text("Mod Contents", fontWeight = FontWeight.Bold)
++        Text("Nội dung mod", fontWeight = FontWeight.Bold)
+ 
+-        Text("Deployable files: ${contentIndex.deployableFiles.size}")
+-        Text("Data folder files: ${contentIndex.dataFiles.size}")
+-        Text("Game root files: ${contentIndex.gameRootFiles.size}")
+-        Text("Plugins: ${contentIndex.plugins.size}")
+-        Text("Archives: ${contentIndex.archives.size}")
+-        Text("Config files: ${contentIndex.configs.size}")
+-        Text("Setup files: ${contentIndex.setupOnlyFiles.size}")
+-        Text("Documentation files: ${contentIndex.documentationFiles.size}")
+-        Text("Optional modules: ${contentIndex.optionalModules.size}")
+-        Text("Ignored files: ${contentIndex.ignoredFiles.size}")
+-        Text("Unknown files: ${contentIndex.unknownFiles.size}")
++        Text("File triển khai được: ${contentIndex.deployableFiles.size}")
++        Text("File thư mục Data: ${contentIndex.dataFiles.size}")
++        Text("File gốc game: ${contentIndex.gameRootFiles.size}")
++        Text("Plugin: ${contentIndex.plugins.size}")
++        Text("File nén: ${contentIndex.archives.size}")
++        Text("File cấu hình: ${contentIndex.configs.size}")
++        Text("File thiết lập: ${contentIndex.setupOnlyFiles.size}")
++        Text("File tài liệu: ${contentIndex.documentationFiles.size}")
++        Text("Module tùy chọn: ${contentIndex.optionalModules.size}")
++        Text("File bỏ qua: ${contentIndex.ignoredFiles.size}")
++        Text("File không rõ: ${contentIndex.unknownFiles.size}")
+ 
+         if (contentIndex.plugins.isNotEmpty()) {
+             Spacer(Modifier.height(4.dp))
+-            Text("Plugins:", fontWeight = FontWeight.Bold)
++            Text("Plugin:", fontWeight = FontWeight.Bold)
+             contentIndex.plugins.take(5).forEach {
+                 Text(
+                     text = it.normalizedPath,
+@@ -124,7 +124,7 @@ fun ModContentSummary(
+ 
+         if (contentIndex.archives.isNotEmpty()) {
+             Spacer(Modifier.height(4.dp))
+-            Text("Archives:", fontWeight = FontWeight.Bold)
++            Text("File nén:", fontWeight = FontWeight.Bold)
+             contentIndex.archives.take(5).forEach {
+                 Text(
+                     text = it.normalizedPath,
+@@ -135,7 +135,7 @@ fun ModContentSummary(
+ 
+         if (contentIndex.configs.isNotEmpty()) {
+             Spacer(Modifier.height(4.dp))
+-            Text("Config files:", fontWeight = FontWeight.Bold)
++            Text("File cấu hình:", fontWeight = FontWeight.Bold)
+             contentIndex.configs.take(5).forEach {
+                 Text(
+                     text = it.normalizedPath,
+@@ -146,7 +146,7 @@ fun ModContentSummary(
+ 
+         if (contentIndex.gameRootFiles.isNotEmpty()) {
+             Spacer(Modifier.height(4.dp))
+-            Text("Game Root files:", fontWeight = FontWeight.Bold)
++            Text("File Game Root:", fontWeight = FontWeight.Bold)
+             contentIndex.gameRootFiles.take(8).forEach {
+                 Text(
+                     text = it.normalizedPath,
+@@ -157,7 +157,7 @@ fun ModContentSummary(
+ 
+         if (contentIndex.optionalModules.isNotEmpty()) {
+             Spacer(Modifier.height(4.dp))
+-            Text("Optional:", fontWeight = FontWeight.Bold)
++            Text("Tùy chọn:", fontWeight = FontWeight.Bold)
+             contentIndex.optionalModules.take(5).forEach {
+                 Text(
+                     text = "${it.normalizedPath} — ${it.reason}",
+@@ -168,7 +168,7 @@ fun ModContentSummary(
+ 
+         if (contentIndex.unknownFiles.isNotEmpty()) {
+             Spacer(Modifier.height(4.dp))
+-            Text("Unknown:", fontWeight = FontWeight.Bold)
++            Text("Không rõ:", fontWeight = FontWeight.Bold)
+             contentIndex.unknownFiles.take(5).forEach {
+                 Text(
+                     text = "${it.normalizedPath} — ${it.reason}",
+@@ -186,14 +186,14 @@ private fun ModFlagSummary(
+         .sortedBy { it.ordinal }
+         .map { flag ->
+             when (flag) {
+-                ModFlag.MISSING_INSTALL_PATH -> "Missing folder"
+-                ModFlag.NO_VALID_GAME_DATA -> "No valid game data"
++                ModFlag.MISSING_INSTALL_PATH -> "Thiếu thư mục"
++                ModFlag.NO_VALID_GAME_DATA -> "Không có dữ liệu game hợp lệ"
+             }
+         }
+ 
+     if (labels.isNotEmpty()) {
+         Text(
+-            text = "Flags: ${labels.joinToString(" | ")}",
++            text = "Cờ: ${labels.joinToString(" | ")}",
+             style = MaterialTheme.typography.bodySmall,
+             fontWeight = FontWeight.SemiBold
+         )
+@@ -252,13 +252,13 @@ fun CompactModRow(
+ 
+                     if (contentIndex != null) {
+                         Text(
+-                            text = "Data ${contentIndex.dataFiles.size} | Root ${contentIndex.gameRootFiles.size} | Plugins ${contentIndex.plugins.size} | Optional ${contentIndex.optionalModules.size}",
++                            text = "Data ${contentIndex.dataFiles.size} | Gốc ${contentIndex.gameRootFiles.size} | Plugin ${contentIndex.plugins.size} | Tùy chọn ${contentIndex.optionalModules.size}",
+                             style = MaterialTheme.typography.bodySmall
+                         )
+ 
+                         if (contentIndex.hasGameRootFiles) {
+                             Text(
+-                                text = "Contains Game Root files. Choose and check the game's main folder before deployment.",
++                                text = "Có file Game Root. Hãy chọn và kiểm tra thư mục chính của game trước khi triển khai.",
+                                 style = MaterialTheme.typography.bodySmall
+                             )
+                         }
+@@ -268,7 +268,7 @@ fun CompactModRow(
+                 }
+ 
+                 TextButton(onClick = { expanded = !expanded }) {
+-                    Text(if (expanded) "Less" else "More")
++                    Text(if (expanded) "Thu gọn" else "Thêm")
+                 }
+             }
+ 
+@@ -279,30 +279,30 @@ fun CompactModRow(
+                 ) {
+                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                         DmlButtons.Secondary(
+-                            text = "Up",
++                            text = "Lên",
+                             onClick = { onMoveModUp(mod.id) }
+                         )
+ 
+                         DmlButtons.Secondary(
+-                            text = "Down",
++                            text = "Xuống",
+                             onClick = { onMoveModDown(mod.id) }
+                         )
+                     }
+ 
+                     DmlButtons.Secondary(
+-                        text = "View Files",
++                        text = "Xem file",
+                         onClick = { onViewModFiles(mod.id) },
+                         modifier = Modifier.fillMaxWidth()
+                     )
+ 
+                     DmlButtons.Danger(
+-                        text = "Delete",
++                        text = "Xóa",
+                         onClick = { onDeleteMod(mod) },
+                         modifier = Modifier.fillMaxWidth()
+                     )
+ 
+                     Text(
+-                        text = "Path: ${mod.installPath}",
++                        text = "Đường dẫn: ${mod.installPath}",
+                         style = MaterialTheme.typography.bodySmall
+                     )
+ 
+diff --git a/app/src/main/java/com/shonkware/droidmodloader/ui/OperationHistoryComponents.kt b/app/src/main/java/com/shonkware/droidmodloader/ui/OperationHistoryComponents.kt
+index 3c12826..f6680df 100644
+--- a/app/src/main/java/com/shonkware/droidmodloader/ui/OperationHistoryComponents.kt
++++ b/app/src/main/java/com/shonkware/droidmodloader/ui/OperationHistoryComponents.kt
+@@ -32,7 +32,7 @@ internal fun RecentOperationsCard(history: OperationHistoryPresentation) {
+         border = BorderStroke(1.dp, DmlColors.BorderDim)
+     ) {
+         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+-            Text("Recent Activity", fontWeight = FontWeight.Bold)
++            Text("Hoạt động gần đây", fontWeight = FontWeight.Bold)
+             Text(history.status, style = MaterialTheme.typography.bodySmall)
+             history.entries.forEach { entry ->
+                 key(entry.id) {
+@@ -42,12 +42,12 @@ internal fun RecentOperationsCard(history: OperationHistoryPresentation) {
+                     Text(entry.reason, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                     TextButton(
+                         onClick = { expanded = !expanded },
+-                        modifier = Modifier.semantics { contentDescription = "Details for attempt ${entry.id}" }
+-                    ) { Text(if (expanded) "Hide details" else "Details") }
++                        modifier = Modifier.semantics { contentDescription = "Chi tiết lần thử ${entry.id}" }
++                    ) { Text(if (expanded) "Ẩn chi tiết" else "Chi tiết") }
+                     if (expanded) Text("${entry.context}\n${entry.details}", style = MaterialTheme.typography.bodySmall)
+                 }
+             }
+-            Text("Past results do not check your current files or repair unfinished changes.", style = MaterialTheme.typography.bodySmall)
++            Text("Kết quả cũ không kiểm tra file hiện tại và không sửa thay đổi còn dang dở.", style = MaterialTheme.typography.bodySmall)
+         }
+     }
+ }
+diff --git a/app/src/main/java/com/shonkware/droidmodloader/ui/OperationHistoryPresentation.kt b/app/src/main/java/com/shonkware/droidmodloader/ui/OperationHistoryPresentation.kt
+index 6aeba51..ba5dab2 100644
+--- a/app/src/main/java/com/shonkware/droidmodloader/ui/OperationHistoryPresentation.kt
++++ b/app/src/main/java/com/shonkware/droidmodloader/ui/OperationHistoryPresentation.kt
+@@ -11,7 +11,7 @@ import java.util.Date
+ 
+ /** Text-only UI projection. No filesystem reads or recovery actions. */
+ data class OperationHistoryPresentation(
+-    val status: String = "Recent activity has not been loaded.",
++    val status: String = "Chưa tải hoạt động gần đây.",
+     val entries: List<RecentOperationPresentation> = emptyList()
+ )
+ 
+@@ -27,50 +27,50 @@ data class RecentOperationPresentation(
+ internal object OperationHistoryPresentationMapper {
+     fun present(history: OperationHistorySnapshot): OperationHistoryPresentation {
+         val status = when (history.availability) {
+-            OperationHistoryAvailability.AVAILABLE -> if (history.records.isEmpty()) "No activity recorded yet." else
+-                "Showing the latest ${minOf(5, history.records.size)} of ${history.records.size} recorded attempts across profiles."
+-            OperationHistoryAvailability.NOT_SAVED -> "History changes are not saved. ${history.reason.orEmpty()}"
++            OperationHistoryAvailability.AVAILABLE -> if (history.records.isEmpty()) "Chưa ghi nhận hoạt động nào." else
++                "Hiển thị ${minOf(5, history.records.size)} trong ${history.records.size} lần thử gần nhất của mọi hồ sơ."
++            OperationHistoryAvailability.NOT_SAVED -> "Thay đổi lịch sử không được lưu. ${history.reason.orEmpty()}"
+             OperationHistoryAvailability.UNAVAILABLE ->
+-                "Saved history could not be loaded. Entries shown may be from this session or an earlier view; the list may be incomplete. ${history.reason.orEmpty()}"
++                "Không tải được lịch sử đã lưu. Các mục đang hiện có thể từ phiên này hoặc lần xem trước; danh sách có thể thiếu. ${history.reason.orEmpty()}"
+         }
+         val format = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.MEDIUM)
+         return OperationHistoryPresentation(status, history.records.takeLast(5).reversed().map { record ->
+             val kind = when (record.kind) {
+-                OperationKind.ARCHIVE_INSTALL -> "Archive install"
+-                OperationKind.DEPLOYMENT -> "Deploy"
+-                OperationKind.FULL_REDEPLOY -> "Full redeploy"
+-                OperationKind.PLUGIN_OUTPUT -> "Apply plugins"
++                OperationKind.ARCHIVE_INSTALL -> "Cài file nén"
++                OperationKind.DEPLOYMENT -> "Triển khai"
++                OperationKind.FULL_REDEPLOY -> "Triển khai lại toàn bộ"
++                OperationKind.PLUGIN_OUTPUT -> "Áp dụng plugin"
+             }
+             val phase = when (record.phase) {
+-                OperationPhase.PREPARING -> "Preparing archive"
+-                OperationPhase.WAITING_FOR_CHOICES -> "Waiting for installer choices"
+-                OperationPhase.INSTALLING -> "Installing archive"
+-                OperationPhase.EXECUTING -> "Working"
++                OperationPhase.PREPARING -> "Đang chuẩn bị file nén"
++                OperationPhase.WAITING_FOR_CHOICES -> "Đang chờ bạn chọn tùy chọn cài"
++                OperationPhase.INSTALLING -> "Đang cài file nén"
++                OperationPhase.EXECUTING -> "Đang xử lý"
+             }
+             val outcome = when {
+-                record.interrupted -> "Interrupted: outcome unknown"
+-                record.outcome == OperationOutcome.SUCCEEDED -> "Succeeded"
+-                record.outcome == OperationOutcome.FAILED -> "Failed"
+-                record.outcome == OperationOutcome.CANCELLED -> "Cancelled"
++                record.interrupted -> "Bị gián đoạn: không rõ kết quả"
++                record.outcome == OperationOutcome.SUCCEEDED -> "Thành công"
++                record.outcome == OperationOutcome.FAILED -> "Thất bại"
++                record.outcome == OperationOutcome.CANCELLED -> "Đã hủy"
+                 record.phase == OperationPhase.WAITING_FOR_CHOICES -> phase
+-                else -> "In progress: $phase"
++                else -> "Đang thực hiện: $phase"
+             }
+-            val context = if (record.context.unavailable) "Profile and folder details were too large to save." else
+-                "Profile: ${record.context.profileId ?: "Unassigned"} | Game: ${GameCatalog.displayName(record.context.gameId)}"
++            val context = if (record.context.unavailable) "Thông tin hồ sơ và thư mục quá lớn nên không lưu được." else
++                "Hồ sơ: ${record.context.profileId ?: "Unassigned"} | Game: ${GameCatalog.displayName(record.context.gameId)}"
+             RecentOperationPresentation(record.id, kind, outcome, context, record.reason, buildString {
+-                appendLine("Attempt: ${record.id}")
+-                appendLine("Reason: ${record.reason}")
+-                record.previousAttemptId?.let { appendLine("Previous attempt: $it") }
+-                appendLine("Last recorded phase: $phase")
+-                appendLine("Started (device time): ${format.format(Date(record.startedAtMillis))}")
+-                appendLine("Updated (device time): ${format.format(Date(record.updatedAtMillis))}")
+-                appendLine("Completed: ${record.finishedAtMillis?.let { format.format(Date(it)) } ?: "Not recorded"}")
++                appendLine("Lần thử: ${record.id}")
++                appendLine("Lý do: ${record.reason}")
++                record.previousAttemptId?.let { appendLine("Lần thử trước: $it") }
++                appendLine("Giai đoạn ghi nhận cuối: $phase")
++                appendLine("Bắt đầu (giờ thiết bị): ${format.format(Date(record.startedAtMillis))}")
++                appendLine("Cập nhật (giờ thiết bị): ${format.format(Date(record.updatedAtMillis))}")
++                appendLine("Hoàn tất: ${record.finishedAtMillis?.let { format.format(Date(it)) } ?: "Not recorded"}")
+                 if (!record.context.unavailable) {
+-                    appendLine("Deployment mode: ${if (record.context.realDeployment) "Game folders" else "Test folders"}")
+-                    appendLine("Saved Data folder: ${record.context.dataTarget.ifBlank { "Not selected" }}")
+-                    appendLine("Saved Game Root folder: ${record.context.rootTarget.ifBlank { "Not selected" }}")
+-                    append("These are the saved folder choices, not a fresh check of folder access.")
+-                } else append("Profile, game and configured targets are unavailable.")
++                    appendLine("Chế độ triển khai: ${if (record.context.realDeployment) "Game folders" else "Test folders"}")
++                    appendLine("Thư mục Data đã lưu: ${record.context.dataTarget.ifBlank { "Not selected" }}")
++                    appendLine("Thư mục gốc game đã lưu: ${record.context.rootTarget.ifBlank { "Not selected" }}")
++                    append("Đây là thư mục đã lưu, không phải kết quả kiểm tra quyền truy cập mới.")
++                } else append("Không có thông tin hồ sơ, game và thư mục đích.")
+             })
+         })
+     }
+diff --git a/app/src/main/java/com/shonkware/droidmodloader/ui/OverwriteComponents.kt b/app/src/main/java/com/shonkware/droidmodloader/ui/OverwriteComponents.kt
+index 84d0229..da0cda9 100644
+--- a/app/src/main/java/com/shonkware/droidmodloader/ui/OverwriteComponents.kt
++++ b/app/src/main/java/com/shonkware/droidmodloader/ui/OverwriteComponents.kt
+@@ -49,13 +49,13 @@ fun OverwriteDialog(
+                 verticalArrangement = Arrangement.spacedBy(10.dp)
+             ) {
+                 Text(
+-                    text = "Overwrite Folder",
++                    text = "Thư mục Overwrite",
+                     style = MaterialTheme.typography.titleLarge,
+                     fontWeight = FontWeight.Bold
+                 )
+ 
+                 Text(
+-                    text = "Files added or changed in the game's Data folder since DML last recorded it.",
++                    text = "File được thêm hoặc đổi trong thư mục Data kể từ lần DML ghi nhận cuối.",
+                     style = MaterialTheme.typography.bodySmall
+                 )
+ 
+@@ -63,11 +63,11 @@ fun OverwriteDialog(
+ 
+                 if (!baselineExists) {
+                     Text(
+-                        text = "DML has no saved file list for this Data folder yet. It creates one after you choose a game folder.",
++                        text = "DML chưa có danh sách file của thư mục Data này. Nó sẽ tạo sau khi bạn chọn thư mục game.",
+                         style = MaterialTheme.typography.bodySmall
+                     )
+                 } else if (entries.isEmpty()) {
+-                    Text("No changes found.")
++                    Text("Không có thay đổi.")
+                 } else {
+                     entries.forEach { entry ->
+                         Card(
+@@ -91,7 +91,7 @@ fun OverwriteDialog(
+ 
+                                 if (entry.sizeBytes != null) {
+                                     Text(
+-                                        text = "Size: ${entry.sizeBytes} bytes",
++                                        text = "Dung lượng: ${entry.sizeBytes} byte",
+                                         style = MaterialTheme.typography.bodySmall
+                                     )
+                                 }
+@@ -101,7 +101,7 @@ fun OverwriteDialog(
+                 }
+ 
+                 Button(onClick = onClose) {
+-                    Text("Close")
++                    Text("Đóng")
+                 }
+             }
+         }
+diff --git a/app/src/main/java/com/shonkware/droidmodloader/ui/PluginComponents.kt b/app/src/main/java/com/shonkware/droidmodloader/ui/PluginComponents.kt
+index 8320ddb..3d90cee 100644
+--- a/app/src/main/java/com/shonkware/droidmodloader/ui/PluginComponents.kt
++++ b/app/src/main/java/com/shonkware/droidmodloader/ui/PluginComponents.kt
+@@ -40,16 +40,16 @@ fun PluginsCard(
+                 horizontalArrangement = Arrangement.SpaceBetween,
+                 verticalAlignment = Alignment.CenterVertically
+             ) {
+-                Text("Plugins", fontWeight = FontWeight.Bold)
++                Text("Plugin", fontWeight = FontWeight.Bold)
+ 
+                 DmlButtons.Secondary(
+-                    text = "Fullscreen",
++                    text = "Toàn màn hình",
+                     onClick = onOpenFullscreen
+                 )
+             }
+ 
+             if (plugins.isEmpty()) {
+-                Text("No plugins found.")
++                Text("Không tìm thấy plugin.")
+             } else {
+                 plugins.sortedBy { it.priority }.forEach { plugin ->
+                     PluginRow(
+@@ -72,9 +72,9 @@ fun PluginRow(
+     onMovePluginDown: (String) -> Unit
+ ) {
+     val sourceLabel = when (plugin.sourceType) {
+-        "base_game" -> "Base Game"
+-        "official_dlc" -> "Official DLC"
+-        "unmanaged_data" -> "Game Data folder"
++        "base_game" -> "Game gốc"
++        "official_dlc" -> "DLC chính thức"
++        "unmanaged_data" -> "Thư mục Data của game"
+         "managed_mod" -> plugin.sourceModName
+         else -> plugin.sourceModName
+     }
+@@ -93,38 +93,38 @@ fun PluginRow(
+                 fontWeight = FontWeight.Bold
+             )
+ 
+-            Text(if (plugin.enabled) "Enabled" else "Disabled")
+-            Text("From: $sourceLabel")
++            Text(if (plugin.enabled) "Đang bật" else "Đang tắt")
++            Text("Từ: $sourceLabel")
+ 
+             if (plugin.sourceType == "unmanaged_data") {
+                 Text(
+-                    text = "Detected in target Data folder",
++                    text = "Phát hiện trong thư mục Data đích",
+                     style = MaterialTheme.typography.bodySmall
+                 )
+             }
+ 
+             if (plugin.locked) {
+                 Text(
+-                    text = "Locked official plugin",
++                    text = "Plugin chính thức (đã khóa)",
+                     style = MaterialTheme.typography.bodySmall
+                 )
+             }
+ 
+             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                 DmlButtons.Secondary(
+-                    text = if (plugin.enabled) "Disable" else "Enable",
++                    text = if (plugin.enabled) "Tắt" else "Bật",
+                     enabled = !plugin.locked,
+                     onClick = { onTogglePlugin(plugin.normalizedPath) }
+                 )
+ 
+                 DmlButtons.Secondary(
+-                    text = "Up",
++                    text = "Lên",
+                     enabled = !plugin.locked,
+                     onClick = { onMovePluginUp(plugin.normalizedPath) }
+                 )
+ 
+                 DmlButtons.Secondary(
+-                    text = "Down",
++                    text = "Xuống",
+                     enabled = !plugin.locked,
+                     onClick = { onMovePluginDown(plugin.normalizedPath) }
+                 )
+diff --git a/app/src/main/java/com/shonkware/droidmodloader/ui/Recovery.kt b/app/src/main/java/com/shonkware/droidmodloader/ui/Recovery.kt
+index 7560f13..70751eb 100644
+--- a/app/src/main/java/com/shonkware/droidmodloader/ui/Recovery.kt
++++ b/app/src/main/java/com/shonkware/droidmodloader/ui/Recovery.kt
+@@ -36,55 +36,55 @@ fun RecoveryToolsCard(
+             verticalArrangement = Arrangement.spacedBy(8.dp)
+         ) {
+             Text(
+-                text = "Recovery Tools",
++                text = "Công cụ khôi phục",
+                 fontWeight = FontWeight.Bold
+             )
+ 
+             Text(
+-                text = "Review unfinished changes without changing game files. Mark Reviewed only records that you saw the warning; it does not repair files or allow another deployment.",
++                text = "Xem thay đổi dang dở mà không sửa file game. Đánh dấu đã xem chỉ ghi nhận bạn đã thấy cảnh báo; không sửa file và không cho phép triển khai tiếp.",
+                 style = MaterialTheme.typography.bodySmall
+             )
+ 
+             DmlButtons.Secondary(
+-                text = "View Last Deployment",
++                text = "Xem lần triển khai cuối",
+                 enabled = !operationInProgress,
+                 onClick = onViewLastDeployJournal,
+                 modifier = Modifier.fillMaxWidth()
+             )
+ 
+             DmlButtons.Secondary(
+-                text = "Preview Full Redeploy",
++                text = "Xem trước triển khai lại toàn bộ",
+                 enabled = !operationInProgress,
+                 onClick = onBuildFullRedeployPlan,
+                 modifier = Modifier.fillMaxWidth()
+             )
+ 
+             Text(
+-                text = "Shows planned changes for a full redeploy in the log. No files are changed.",
++                text = "Hiện các thay đổi dự kiến trong nhật ký. Không file nào bị đổi.",
+                 style = MaterialTheme.typography.bodySmall
+             )
+ 
+             DmlButtons.Secondary(
+-                text = "Mark Reviewed",
++                text = "Đánh dấu đã xem",
+                 enabled = !operationInProgress && deployRecoveryAttentionRequired,
+                 onClick = onMarkDeployRecoveryReviewed,
+                 modifier = Modifier.fillMaxWidth()
+             )
+ 
+             Text(
+-                text = "DML cannot safely retry or undo this deployment from the saved record. Having a backup alone does not make that safe.",
++                text = "DML không thể thử lại hay hoàn tác an toàn lần triển khai này từ bản ghi đã lưu. Có bản sao lưu thôi chưa đủ an toàn.",
+                 style = MaterialTheme.typography.bodySmall
+             )
+ 
+             DmlButtons.Danger(
+-                text = "Force Full Redeploy",
++                text = "Buộc triển khai lại toàn bộ",
+                 enabled = !operationInProgress && !deploymentBlockedByRecovery,
+                 onClick = onRequestForceFullRedeploy,
+                 modifier = Modifier.fillMaxWidth()
+             )
+ 
+             Text(
+-                text = "Rewrites files managed by the current mod list. This is not a repair, and is blocked while earlier changes still need recovery or their records cannot be read.",
++                text = "Ghi lại các file do danh sách mod hiện tại quản lý. Đây không phải cách sửa lỗi, và bị chặn khi thay đổi trước còn cần khôi phục hoặc không đọc được bản ghi.",
+                 style = MaterialTheme.typography.bodySmall
+             )
+ 
+diff --git a/app/src/main/java/com/shonkware/droidmodloader/ui/ReportComponents.kt b/app/src/main/java/com/shonkware/droidmodloader/ui/ReportComponents.kt
+index c492f12..129ed88 100644
+--- a/app/src/main/java/com/shonkware/droidmodloader/ui/ReportComponents.kt
++++ b/app/src/main/java/com/shonkware/droidmodloader/ui/ReportComponents.kt
+@@ -45,66 +45,66 @@ fun ReportCard(
+             modifier = Modifier.padding(16.dp),
+             verticalArrangement = Arrangement.spacedBy(8.dp)
+         ) {
+-            Text("Report & Diagnostics", fontWeight = FontWeight.Bold)
++            Text("Báo cáo & chẩn đoán", fontWeight = FontWeight.Bold)
+ 
+             var showHealthDetails by rememberSaveable { mutableStateOf(false) }
+-            Text("Deployment Summary: ${deploymentHealth?.phase?.summary ?: "Not checked yet"}")
++            Text("Tóm tắt triển khai: ${deploymentHealth?.phase?.summary ?: "Not checked yet"}")
+             DmlButtons.Secondary(
+-                text = if (showHealthDetails) "Hide Deployment Details" else "Show Deployment Details",
++                text = if (showHealthDetails) "Ẩn chi tiết triển khai" else "Hiện chi tiết triển khai",
+                 onClick = { showHealthDetails = !showHealthDetails },
+                 modifier = Modifier.fillMaxWidth()
+             )
+             if (showHealthDetails) {
+-                Text(deploymentHealth?.toDebugSummary() ?: "Refresh the deployment summary for this profile and its game folders.")
++                Text(deploymentHealth?.toDebugSummary() ?: "Làm mới tóm tắt triển khai cho hồ sơ này và thư mục game.")
+             }
+             DmlButtons.Secondary(
+-                text = "Refresh Deployment Summary",
++                text = "Làm mới tóm tắt triển khai",
+                 enabled = !operationInProgress,
+                 onClick = onRefreshDeploymentHealth,
+                 modifier = Modifier.fillMaxWidth()
+             )
+ 
+             DmlButtons.Secondary(
+-                text = "Check Game Setup",
++                text = "Kiểm tra thiết lập game",
+                 enabled = !operationInProgress,
+                 onClick = onInspectEnvironment,
+                 modifier = Modifier.fillMaxWidth()
+             )
+-            Text("Checks expected game files, folder access, app and Android versions, and storage permission. Results appear in the log. This does not test whether the game or mods will run.")
++            Text("Kiểm tra file game cần có, quyền thư mục, phiên bản app và Android, quyền lưu trữ. Kết quả hiện trong nhật ký. Không kiểm tra được game hay mod có chạy không.")
+ 
+             DmlButtons.Secondary(
+-                text = "Show Storage Info",
++                text = "Xem thông tin lưu trữ",
+                 enabled = !operationInProgress,
+                 onClick = onInspectStorage,
+                 modifier = Modifier.fillMaxWidth()
+             )
+-            Text("Shows DML's storage locations, available space and a limited archive listing in the log. Nothing is removed. Run it again after changing files or folders.")
++            Text("Hiện vị trí lưu trữ của DML, dung lượng trống và danh sách file nén (giới hạn) trong nhật ký. Không xóa gì. Chạy lại sau khi đổi file hoặc thư mục.")
+ 
+             Row(verticalAlignment = Alignment.CenterVertically) {
+                 DmlButtons.Secondary(
+-                    text = "Share Logs",
++                    text = "Chia sẻ nhật ký",
+                     onClick = onShareLogs,
+                     modifier = Modifier.weight(1f)
+                 )
+                 InfoPopover(
+-                    text = "Reports include diagnostic information, logs, and full folder paths, which may reveal personal names. Only share with someone you trust. Nothing is uploaded automatically.",
+-                    accessibilityLabel = "About shared logs"
++                    text = "Báo cáo gồm thông tin chẩn đoán, nhật ký và đường dẫn đầy đủ, có thể lộ tên cá nhân. Chỉ gửi cho người bạn tin. Không tự động tải lên đâu cả.",
++                    accessibilityLabel = "Về nhật ký được chia sẻ"
+                 )
+             }
+ 
+             DmlButtons.Secondary(
+-                text = "Check Recorded Files",
++                text = "Kiểm tra file đã ghi nhận",
+                 enabled = !operationInProgress,
+                 onClick = onVerifyManagedContent,
+                 modifier = Modifier.fillMaxWidth()
+             )
+             DmlButtons.Secondary(
+-                text = "Cancel File Check",
++                text = "Hủy kiểm tra file",
+                 enabled = integrityCheckInProgress,
+                 onClick = onCancelIntegrityCheck,
+                 modifier = Modifier.fillMaxWidth()
+             )
+-            Text("Compares files recorded for installed mods and game folders with DML's saved checks. Reports missing, changed or unreadable files without changing them. Files with no saved check cannot be verified; this is not a full game scan.")
++            Text("So file đã ghi nhận của mod và thư mục game với bản kiểm tra DML đã lưu. Báo file thiếu, đã đổi hoặc không đọc được mà không sửa. File chưa có bản kiểm tra thì không xác minh được; đây không phải quét toàn bộ game.")
+ 
+             Text(logText)
+         }
+diff --git a/app/src/main/java/com/shonkware/droidmodloader/ui/SecondScreenController.kt b/app/src/main/java/com/shonkware/droidmodloader/ui/SecondScreenController.kt
+index 3b21465..7df5618 100644
+--- a/app/src/main/java/com/shonkware/droidmodloader/ui/SecondScreenController.kt
++++ b/app/src/main/java/com/shonkware/droidmodloader/ui/SecondScreenController.kt
+@@ -16,7 +16,7 @@ class SecondScreenController(
+     private var started = false
+     private var presentation: SecondScreenPluginPresentation? = null
+     private var latestPlugins: List<PluginEntry> = emptyList()
+-    private var latestProfileName: String = "No profile"
++    private var latestProfileName: String = "Chưa có hồ sơ"
+ 
+     private val displayListener = object : DisplayManager.DisplayListener {
+         override fun onDisplayAdded(displayId: Int) {
+diff --git a/app/src/main/java/com/shonkware/droidmodloader/ui/SecondScreenPluginPresentation.kt b/app/src/main/java/com/shonkware/droidmodloader/ui/SecondScreenPluginPresentation.kt
+index 6a04da3..3842873 100644
+--- a/app/src/main/java/com/shonkware/droidmodloader/ui/SecondScreenPluginPresentation.kt
++++ b/app/src/main/java/com/shonkware/droidmodloader/ui/SecondScreenPluginPresentation.kt
+@@ -16,7 +16,7 @@ class SecondScreenPluginPresentation(
+ ) : Presentation(context, display) {
+ 
+     private var plugins: List<PluginEntry> = emptyList()
+-    private var activeProfileName: String = "No profile"
++    private var activeProfileName: String = "Chưa có hồ sơ"
+ 
+     override fun onCreate(savedInstanceState: Bundle?) {
+         super.onCreate(savedInstanceState)
+@@ -45,7 +45,7 @@ class SecondScreenPluginPresentation(
+ 
+         container.addView(
+             TextView(context).apply {
+-                text = "Plugins"
++                text = "Plugin"
+                 textSize = 22f
+                 gravity = Gravity.START
+                 setPadding(0, 0, 0, 8)
+@@ -54,7 +54,7 @@ class SecondScreenPluginPresentation(
+ 
+         container.addView(
+             TextView(context).apply {
+-                text = "Profile: $activeProfileName"
++                text = "Hồ sơ: $activeProfileName"
+                 textSize = 14f
+                 setPadding(0, 0, 0, 16)
+             }
+@@ -63,7 +63,7 @@ class SecondScreenPluginPresentation(
+         if (plugins.isEmpty()) {
+             container.addView(
+                 TextView(context).apply {
+-                    text = "No plugins found."
++                    text = "Không tìm thấy plugin."
+                     textSize = 16f
+                 }
+             )
+@@ -79,9 +79,9 @@ class SecondScreenPluginPresentation(
+ 
+     private fun createPluginRow(plugin: PluginEntry): LinearLayout {
+         val sourceLabel = when (plugin.sourceType) {
+-            "base_game" -> "Base Game"
+-            "official_dlc" -> "Official DLC"
+-            "unmanaged_data" -> "Game Data folder"
++            "base_game" -> "Game gốc"
++            "official_dlc" -> "DLC chính thức"
++            "unmanaged_data" -> "Thư mục Data của game"
+             "managed_mod" -> plugin.sourceModName
+             else -> plugin.sourceModName
+         }
+@@ -99,14 +99,14 @@ class SecondScreenPluginPresentation(
+ 
+             addView(
+                 TextView(context).apply {
+-                    text = "${plugin.pluginType} | ${if (plugin.enabled) "Enabled" else "Disabled"}"
++                    text = "${plugin.pluginType} | ${if (plugin.enabled) "Đang bật" else "Đang tắt"}"
+                     textSize = 13f
+                 }
+             )
+ 
+             addView(
+                 TextView(context).apply {
+-                    text = "From: $sourceLabel"
++                    text = "Từ: $sourceLabel"
+                     textSize = 13f
+                 }
+             )
+@@ -114,7 +114,7 @@ class SecondScreenPluginPresentation(
+             if (plugin.locked) {
+                 addView(
+                     TextView(context).apply {
+-                        text = "Locked official plugin"
++                        text = "Plugin chính thức (đã khóa)"
+                         textSize = 12f
+                     }
+                 )
+diff --git a/app/src/main/java/com/shonkware/droidmodloader/ui/SetupProfileComponents.kt b/app/src/main/java/com/shonkware/droidmodloader/ui/SetupProfileComponents.kt
+index 7ac8e17..cc460b4 100644
+--- a/app/src/main/java/com/shonkware/droidmodloader/ui/SetupProfileComponents.kt
++++ b/app/src/main/java/com/shonkware/droidmodloader/ui/SetupProfileComponents.kt
+@@ -78,13 +78,13 @@ fun SetupScreen(
+                     modifier = Modifier.padding(16.dp),
+                     verticalArrangement = Arrangement.spacedBy(8.dp)
+                 ) {
+-                    Text("First Setup", fontWeight = FontWeight.Bold)
+-                    Text("Create your first game profile before using the mod manager.")
++                    Text("Thiết lập ban đầu", fontWeight = FontWeight.Bold)
++                    Text("Tạo hồ sơ game đầu tiên trước khi dùng trình quản lý mod.")
+ 
+                     OutlinedTextField(
+                         value = state.profileNameText,
+                         onValueChange = actions.onProfileNameChanged,
+-                        label = { Text("Profile Name") },
++                        label = { Text("Tên hồ sơ") },
+                         modifier = Modifier.fillMaxWidth()
+                     )
+ 
+@@ -95,12 +95,12 @@ fun SetupScreen(
+                     )
+ 
+                     Text(
+-                        "Game folder: " + state.setupRootTargetPathText.ifBlank {
+-                            "No folder selected"
++                        "Thư mục game: " + state.setupRootTargetPathText.ifBlank {
++                            "Chưa chọn thư mục"
+                         }
+                     )
+                     Text(
+-                        text = "Choose the installed game's main folder. DML checks it and finds the Data folder automatically.",
++                        text = "Chọn thư mục chính của game đã cài. DML sẽ kiểm tra và tự tìm thư mục Data.",
+                         style = MaterialTheme.typography.bodySmall
+                     )
+ 
+@@ -108,20 +108,20 @@ fun SetupScreen(
+                         onClick = actions.onPickTargetFolder,
+                         modifier = Modifier.fillMaxWidth()
+                     ) {
+-                        Text("Choose Game Folder")
++                        Text("Chọn thư mục game")
+                     }
+ 
+                     Text(
+-                        "Data folder: " + state.setupTargetPathText.ifBlank {
+-                            "Not detected yet"
++                        "Thư mục Data: " + state.setupTargetPathText.ifBlank {
++                            "Chưa phát hiện"
+                         }
+                     )
+ 
+                     Text(
+                         text = if (state.setupInstallationResolved) {
+-                            "Game installation validated."
++                            "Đã xác nhận bản cài game."
+                         } else {
+-                            "Select a valid game folder to continue."
++                            "Chọn thư mục game hợp lệ để tiếp tục."
+                         },
+                         style = MaterialTheme.typography.bodySmall
+                     )
+@@ -131,7 +131,7 @@ fun SetupScreen(
+                         enabled = state.setupInstallationResolved,
+                         modifier = Modifier.fillMaxWidth()
+                     ) {
+-                        Text("Create Profile")
++                        Text("Tạo hồ sơ")
+                     }
+                 }
+             }
+@@ -161,11 +161,11 @@ fun ProfileManagerDialog(
+         onDismissRequest = onClose,
+         confirmButton = {
+             TextButton(onClick = onClose) {
+-                Text("Close")
++                Text("Đóng")
+             }
+         },
+         title = {
+-            Text("Manage Profiles")
++            Text("Quản lý hồ sơ")
+         },
+         text = {
+             Column(
+@@ -174,10 +174,10 @@ fun ProfileManagerDialog(
+                     .verticalScroll(rememberScrollState()),
+                 verticalArrangement = Arrangement.spacedBy(8.dp)
+             ) {
+-                Text("Switch Profile", fontWeight = FontWeight.Bold)
++                Text("Đổi hồ sơ", fontWeight = FontWeight.Bold)
+ 
+                 if (profiles.isEmpty()) {
+-                    Text("No profiles found.")
++                    Text("Không có hồ sơ.")
+                 } else {
+                     profiles.forEach { profile ->
+                         Row(
+@@ -194,7 +194,7 @@ fun ProfileManagerDialog(
+                             Button(
+                                 onClick = { onDeleteProfile(profile.profileId) }
+                             ) {
+-                                Text("Delete")
++                                Text("Xóa")
+                             }
+                         }
+                     }
+@@ -202,12 +202,12 @@ fun ProfileManagerDialog(
+ 
+                 Spacer(Modifier.height(8.dp))
+ 
+-                Text("Add Profile", fontWeight = FontWeight.Bold)
++                Text("Thêm hồ sơ", fontWeight = FontWeight.Bold)
+ 
+                 OutlinedTextField(
+                     value = newProfileNameText,
+                     onValueChange = onNewProfileNameChanged,
+-                    label = { Text("Profile Name") },
++                    label = { Text("Tên hồ sơ") },
+                     modifier = Modifier.fillMaxWidth()
+                 )
+ 
+@@ -218,12 +218,12 @@ fun ProfileManagerDialog(
+                 )
+ 
+                 Text(
+-                    "Game folder: " + newProfileRootPathText.ifBlank {
+-                        "No folder selected"
++                    "Thư mục game: " + newProfileRootPathText.ifBlank {
++                        "Chưa chọn thư mục"
+                     }
+                 )
+                 Text(
+-                    text = "Choose the installed game's main folder. DML checks it and finds the Data folder automatically.",
++                    text = "Chọn thư mục chính của game đã cài. DML sẽ kiểm tra và tự tìm thư mục Data.",
+                     style = MaterialTheme.typography.bodySmall
+                 )
+ 
+@@ -231,20 +231,20 @@ fun ProfileManagerDialog(
+                     onClick = onPickNewProfileTargetFolder,
+                     modifier = Modifier.fillMaxWidth()
+                 ) {
+-                    Text("Choose Game Folder")
++                    Text("Chọn thư mục game")
+                 }
+ 
+                 Text(
+-                    "Data folder: " + newProfileDataPathText.ifBlank {
+-                        "Not detected yet"
++                    "Thư mục Data: " + newProfileDataPathText.ifBlank {
++                        "Chưa phát hiện"
+                     }
+                 )
+ 
+                 Text(
+                     text = if (newProfileInstallationResolved) {
+-                        "Game installation validated."
++                        "Đã xác nhận bản cài game."
+                     } else {
+-                        "Select a valid game folder to continue."
++                        "Chọn thư mục game hợp lệ để tiếp tục."
+                     },
+                     style = MaterialTheme.typography.bodySmall
+                 )
+@@ -254,7 +254,7 @@ fun ProfileManagerDialog(
+                     enabled = newProfileInstallationResolved,
+                     modifier = Modifier.fillMaxWidth()
+                 ) {
+-                    Text("Create Profile")
++                    Text("Tạo hồ sơ")
+                 }
+             }
+         }
+diff --git a/app/src/main/java/com/shonkware/droidmodloader/ui/StorageAccessComponents.kt b/app/src/main/java/com/shonkware/droidmodloader/ui/StorageAccessComponents.kt
+index 5525c96..389a1d4 100644
+--- a/app/src/main/java/com/shonkware/droidmodloader/ui/StorageAccessComponents.kt
++++ b/app/src/main/java/com/shonkware/droidmodloader/ui/StorageAccessComponents.kt
+@@ -12,18 +12,18 @@ fun AllFilesAccessDialog(
+     AlertDialog(
+         onDismissRequest = {},
+         title = {
+-            Text("Storage Access Required")
++            Text("Cần quyền truy cập bộ nhớ")
+         },
+         text = {
+             Text(
+-                "Droid Mod Loader manages game, mod, archive, backup, and plugin files " +
+-                    "through direct filesystem paths. Enable Allow access to manage all " +
+-                    "files for Droid Mod Loader, then return to the app."
++                "Droid Mod Loader quản lý file game, mod, file nén, sao lưu và plugin " +
++                    "qua đường dẫn trực tiếp. Hãy bật Cho phép quyền quản lý tất cả " +
++                    "file cho Droid Mod Loader rồi quay lại app."
+             )
+         },
+         confirmButton = {
+             TextButton(onClick = onOpenSettings) {
+-                Text("Open Settings")
++                Text("Mở Cài đặt")
+             }
+         }
+     )
